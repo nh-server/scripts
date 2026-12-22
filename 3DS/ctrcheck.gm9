@@ -279,6 +279,38 @@ elif chk $[REGSEC] "05"
     set REG "KOR"
 elif chk $[REGSEC] "06"
     set REG "TWN"
+else
+    set REG "unknown"
+end
+
+# Edge case: Check region byte against secinfos copy of S/N to see if it was altered
+# definitely not the best way to do this but would find some tamperings we saw in 3ds assistance
+# better alternative would be a signature check which i don't think is viable here
+fget $[SEC]@103:1 SNREGBYTE # S/N is stored at SecInfo at offset 102, second letter of S/N corresponds to region
+if chk $[SNREGBYTE] "4A" # ascii J
+    set SNREG "JPN"
+elif chk $[SNREGBYTE] "57" # ascii W
+    set SNREG "USA"
+elif chk $[SNREGBYTE] "45" # ascii E
+    set SNREG "EUR"
+elif chk $[SNREGBYTE] "43" # ascii C
+    set SNREG "CHN"
+elif chk $[SNREGBYTE] "4B" # ascii K
+    set SNREG "KOR"
+elif chk $[SNREGBYTE] "54" # ascii T
+    set SNREG "TWN"
+else
+    set SNREG "unknown"
+end
+
+if chk -u $[REG] $[SNREG]
+    set ESSENTIALS_LOG "$[ESSENTIALS_LOG]Warning: $[SEC] region $[REG] does not match the Serial Numbers region $[SNREG].\n"
+end
+if chk $[REG] "unknown"
+    set ESSENTIALS_LOG "$[ESSENTIALS_LOG]Warning: $[SEC] uses unknown region 0x$[REGSEC].\n"
+end
+if chk $[SNREG] "unknown"
+    set ESSENTIALS_LOG "$[ESSENTIALS_LOG]Warning: Serial Number has unknown region 0x$[SNREGBYTE].\n"
 end
 if chk -u $[ALTSEC] ""
 	if chk -u $[ALTREG] $[CVREG]
